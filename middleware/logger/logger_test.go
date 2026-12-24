@@ -554,6 +554,27 @@ func Test_Logger_DefaultFormat_WithoutColor(t *testing.T) {
 	require.Contains(t, buf.String(), " | GET     | ", "method field must be width-7, left aligned")
 }
 
+// A Config copied from ConfigDefault carries its colors flag, which must not keep
+// colors on for a Stream of its own or under DisableColors.
+func Test_Logger_ConfigDefaultCopyColors(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name    string
+		disable bool
+	}{
+		{name: "custom stream"},
+		{name: "disable colors", disable: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			cfg := ConfigDefault
+			cfg.Format = "${status}\n"
+			cfg.DisableColors = tc.disable
+			require.Equal(t, "200\n", loggerTestLog(t, &cfg))
+		})
+	}
+}
+
 func Test_Logger_UnknownTagPanicsWithTypedError(t *testing.T) {
 	t.Parallel()
 	tests := []struct {

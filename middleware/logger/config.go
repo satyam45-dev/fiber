@@ -169,10 +169,9 @@ func configDefault(config ...Config) Config {
 		cfg.LoggerFunc = ConfigDefault.LoggerFunc
 	}
 
-	// Enable colors if no custom format or output is given
-	if (!cfg.DisableColors && cfg.Stream == ConfigDefault.Stream) || cfg.ForceColors {
-		cfg.areColorsEnabled = true
-	}
+	// Enable colors if no custom format or output is given. Decided whatever the
+	// config passed in holds: a copy of ConfigDefault carries its true.
+	cfg.areColorsEnabled = (!cfg.DisableColors && cfg.Stream == ConfigDefault.Stream) || cfg.ForceColors
 
 	return cfg
 }
